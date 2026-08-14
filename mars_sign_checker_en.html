@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mars Sign Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep: #1f1512;
+    --bg-panel: #2b1c17;
+    --bg-panel-2: #372420;
+    --line: rgba(255,224,204,0.14);
+    --cream: #f5e9df;
+    --cream-dim: rgba(245,233,223,0.62);
+    --ember: #d97a4a;
+    --ember-soft: rgba(217,122,74,0.16);
+    --flame: #c65b4a;
+    --flame-soft: rgba(198,91,74,0.18);
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(ellipse at 18% -10%, rgba(217,122,74,0.12), transparent 45%),
+      radial-gradient(ellipse at 90% 0%, rgba(198,91,74,0.09), transparent 40%),
+      var(--bg-deep);
+    color: var(--cream);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .stars{
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, rgba(245,233,223,0.5), transparent 60%),
+      radial-gradient(1.5px 1.5px at 80% 15%, rgba(245,233,223,0.35), transparent 60%),
+      radial-gradient(1px 1px at 60% 35%, rgba(245,233,223,0.45), transparent 60%),
+      radial-gradient(1.5px 1.5px at 30% 55%, rgba(245,233,223,0.3), transparent 60%),
+      radial-gradient(1px 1px at 92% 60%, rgba(245,233,223,0.4), transparent 60%),
+      radial-gradient(1.5px 1.5px at 15% 85%, rgba(245,233,223,0.28), transparent 60%),
+      radial-gradient(1px 1px at 70% 90%, rgba(245,233,223,0.35), transparent 60%);
+    background-repeat: no-repeat;
+  }
+  .wrap{
+    position: relative; z-index: 1;
+    max-width: 480px; margin: 0 auto;
+    padding: 48px 22px 60px;
+  }
+  header{ text-align: center; margin-bottom: 34px; }
+  .mars-icon{
+    width: 64px; height: 64px; margin: 0 auto 18px;
+    filter: drop-shadow(0 0 18px rgba(217,122,74,0.35));
+  }
+  .eyebrow{
+    font-size: 12px; letter-spacing: 0.22em; color: var(--ember);
+    margin-bottom: 10px; font-weight: 500;
+  }
+  h1{
+    font-family: 'Shippori Mincho', serif;
+    font-size: 27px; font-weight: 700; line-height: 1.5;
+    margin: 0 0 14px;
+    color: var(--cream);
+  }
+  .lead{
+    font-size: 14px; line-height: 1.9; color: var(--cream-dim);
+    margin: 0 auto; max-width: 360px;
+  }
+
+  .card{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 22px;
+    margin-bottom: 18px;
+  }
+
+  .field{ margin-bottom: 18px; }
+  .field label{
+    display:block; font-size: 12.5px; color: var(--cream-dim);
+    margin-bottom: 8px; letter-spacing: 0.03em;
+  }
+  input[type="date"], select{
+    width: 100%; padding: 13px 14px;
+    background: var(--bg-panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--cream);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15px;
+    -webkit-appearance: none;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator{
+    filter: invert(0.85) sepia(0.4) saturate(2) hue-rotate(0deg);
+    opacity: 0.85;
+  }
+  select{
+    background-image: linear-gradient(45deg, transparent 50%, var(--ember) 50%), linear-gradient(135deg, var(--ember) 50%, transparent 50%);
+    background-position: calc(100% - 18px) center, calc(100% - 13px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  .check{
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; color: var(--cream-dim); margin-bottom: 12px; cursor: pointer;
+  }
+  .check input{ width: 16px; height: 16px; accent-color: var(--ember); }
+  .timewrap{ transition: opacity 0.2s ease; }
+  .timewrap.dim{ opacity: 0.4; pointer-events: none; }
+  .time-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .date-row{ display: grid; grid-template-columns: 1.1fr 0.9fr 0.9fr; gap: 10px; }
+
+  button.primary{
+    width: 100%;
+    padding: 15px 18px;
+    border: none; border-radius: 10px;
+    background: linear-gradient(135deg, var(--ember), #a8532f);
+    color: #201004;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 15px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  button.primary:active{ transform: scale(0.98); }
+  button.primary:hover{ box-shadow: 0 6px 22px rgba(217,122,74,0.28); }
+
+  .hint{
+    font-size: 12px; color: var(--cream-dim); margin-top: 10px; line-height: 1.7;
+  }
+
+  #result{ display:none; }
+
+  .single-result{
+    text-align: center;
+  }
+  .sign-badge{
+    display:inline-block; font-family:'Shippori Mincho', serif;
+    font-size: 13px; color: var(--ember); letter-spacing: 0.2em;
+    margin-bottom: 10px;
+  }
+  .sign-name{
+    font-family:'Shippori Mincho', serif;
+    font-size: 30px; font-weight: 700; color: var(--cream); margin: 0 0 16px;
+  }
+  .sign-text{
+    font-size: 14.5px; line-height: 2; color: var(--cream-dim);
+    text-align: left; margin-bottom: 4px;
+  }
+
+  .boundary-note{
+    font-size: 13px; color: var(--flame); line-height: 1.8; margin-bottom: 18px;
+    padding: 12px 14px; background: var(--flame-soft); border-radius: 10px;
+  }
+
+  .choice-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+  @media (max-width: 420px){ .choice-grid{ grid-template-columns: 1fr; } }
+
+  .choice-card{
+    background: var(--bg-panel-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: left;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .choice-card.selected{
+    border-color: var(--ember);
+    background: var(--ember-soft);
+  }
+  .choice-name{
+    font-family:'Shippori Mincho', serif; font-size: 19px; font-weight: 700;
+    margin-bottom: 10px; color: var(--cream);
+  }
+  .choice-text{
+    font-size: 13px; line-height: 1.85; color: var(--cream-dim); margin-bottom: 14px;
+  }
+  button.choose{
+    width: 100%; padding: 10px 12px;
+    background: transparent; border: 1px solid var(--ember);
+    color: var(--ember); border-radius: 8px;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  button.choose:hover{ background: var(--ember-soft); }
+  button.choose.chosen{
+    background: var(--ember); color: #201004; border-color: var(--ember);
+  }
+
+  .final-pick{
+    margin-top: 20px; text-align:center; display:none;
+  }
+  .final-pick .sign-badge{ margin-bottom: 6px; }
+
+  footer{
+    text-align:center; margin-top: 30px;
+    font-size: 11px; color: rgba(245,233,223,0.4); line-height: 1.9;
+  }
+</style>
+
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+
+  <header>
+    <svg class="mars-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="42" cy="58" r="26" fill="none" stroke="#f5e9df" stroke-width="5"/>
+      <line x1="60" y1="40" x2="82" y2="18" stroke="#f5e9df" stroke-width="5" stroke-linecap="round"/>
+      <polyline points="60,18 82,18 82,40" fill="none" stroke="#f5e9df" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="eyebrow">MARS SIGN CHECK</div>
+    <h1>Mars Sign Checker</h1>
+    <p class="lead">From your birth date, we'll gently uncover your Mars sign.<br>If your birthday falls right on a sign boundary, pick whichever description feels closer to you.</p>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="year">Date of birth</label>
+      <div class="date-row">
+        <select id="year"></select>
+        <select id="month"></select>
+        <select id="day"></select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="city">Place of birth</label>
+      <select id="city"></select>
+      <p class="hint">Pick the closest city (if you're not sure, "Tokyo" is fine as a default).</p>
+      <label class="check dst-check" id="dstRow" style="display:none;"><input type="checkbox" id="dstCheck"> Born during daylight saving time (summer time)</label>
+    </div>
+
+    <div class="field">
+      <label class="check"><input type="checkbox" id="unknownTime" checked> I don't know my birth time</label>
+      <div class="timewrap dim" id="timewrap">
+        <div class="time-row">
+          <select id="hour"></select>
+          <select id="minute"></select>
+        </div>
+      </div>
+      <p class="hint">If you know your birth time, uncheck the box and enter it for a single, precise result. If not, we'll judge by date alone, and only offer a choice between two signs on days when it's genuinely close.</p>
+    </div>
+
+    <button class="primary" id="runBtn">Check my sign</button>
+  </div>
+
+  <div class="card" id="result">
+    <div id="singleBlock" class="single-result" style="display:none;">
+      <div class="sign-badge">YOUR MARS SIGN</div>
+      <div class="sign-name" id="singleName"></div>
+      <p class="sign-text" id="singleText"></p>
+    </div>
+
+    <div id="boundaryBlock" style="display:none;">
+      <p class="boundary-note">It looks like Mars may have been changing signs around this day. Read the two descriptions below and pick whichever feels closer to you.</p>
+      <div class="choice-grid">
+        <div class="choice-card" id="choiceA">
+          <div class="choice-name" id="nameA"></div>
+          <p class="choice-text" id="textA"></p>
+          <button class="choose" data-choice="A">This feels closer</button>
+        </div>
+        <div class="choice-card" id="choiceB">
+          <div class="choice-name" id="nameB"></div>
+          <p class="choice-text" id="textB"></p>
+          <button class="choose" data-choice="B">This feels closer</button>
+        </div>
+      </div>
+      <div class="final-pick" id="finalPick">
+        <div class="sign-badge">YOUR MARS SIGN</div>
+        <div class="sign-name" id="finalName"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    ※This tool gives a simplified estimate based on basic astronomical calculations. For a precise reading, a more detailed calculation including your exact birth time may be needed.<br>
+    <span id="creditText"></span>
+  </footer>
+</div>
+
+<script>
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+function rev(x) { return x - Math.floor(x / 360) * 360; }
+
+function marsGeocentricLongitude(y, m, d, hourUT) {
+  const N = 367 * y - Math.floor(7 * (y + Math.floor((m + 9) / 12)) / 4) + Math.floor(275 * m / 9) + d - 730530 + hourUT / 24;
+
+  const w = rev(282.9404 + 0.0000470935 * N);
+  const e = 0.016709 - 1.151e-9 * N;
+  const M = rev(356.047 + 0.9856002585 * N);
+  let E = M + R2D * e * Math.sin(M * D2R) * (1 + e * Math.cos(M * D2R));
+  for (let k = 0; k < 6; k++) {
+    E = E - (E - R2D * e * Math.sin(E * D2R) - M) / (1 - e * Math.cos(E * D2R));
+  }
+  const xv = Math.cos(E * D2R) - e;
+  const yv = Math.sqrt(1 - e * e) * Math.sin(E * D2R);
+  const rSun = Math.sqrt(xv * xv + yv * yv);
+  const vSun = rev(Math.atan2(yv, xv) * R2D);
+  const lonSun = rev(vSun + w);
+  const sunX = rSun * Math.cos(lonSun * D2R);
+  const sunY = rSun * Math.sin(lonSun * D2R);
+
+  const Nn = rev(49.5574 + 0.0000211081 * N);
+  const im = 1.8497 - 1.78e-8 * N;
+  const wm = rev(286.5016 + 0.0000292961 * N);
+  const am = 1.523688;
+  const em = 0.093405 + 2.516e-9 * N;
+  const Mm = rev(18.6021 + 0.5240207766 * N);
+  let Em = Mm + R2D * em * Math.sin(Mm * D2R) * (1 + em * Math.cos(Mm * D2R));
+  for (let k = 0; k < 6; k++) {
+    Em = Em - (Em - R2D * em * Math.sin(Em * D2R) - Mm) / (1 - em * Math.cos(Em * D2R));
+  }
+  const xvm = am * (Math.cos(Em * D2R) - em);
+  const yvm = am * (Math.sqrt(1 - em * em) * Math.sin(Em * D2R));
+  const vm = rev(Math.atan2(yvm, xvm) * R2D);
+  const rm = Math.sqrt(xvm * xvm + yvm * yvm);
+  const vwm = vm + wm;
+  const xh = rm * (Math.cos(Nn * D2R) * Math.cos(vwm * D2R) - Math.sin(Nn * D2R) * Math.sin(vwm * D2R) * Math.cos(im * D2R));
+  const yh = rm * (Math.sin(Nn * D2R) * Math.cos(vwm * D2R) + Math.cos(Nn * D2R) * Math.sin(vwm * D2R) * Math.cos(im * D2R));
+
+  const gx = xh + sunX;
+  const gy = yh + sunY;
+  return rev(Math.atan2(gy, gx) * R2D);
+}
+
+function utPartsFromMs(ms) {
+  const d = new Date(ms);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, day: d.getUTCDate(), hourUT: d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600 };
+}
+function signIndex(lon) { return Math.floor(rev(lon) / 30); }
+
+const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+const TEXTS = {
+  "Aries": "Once you want something, you tend to move straight toward it. Taking that first step, rather than spending time hesitating, may be what settles your mind \u2014 your anger, too, tends to flare up quickly and cool down just as fast.",
+  "Taurus": "You tend to move steadily and surely toward what you want, taking your time. You may perform best when you can keep your own pace rather than being rushed.",
+  "Gemini": "You tend to reach for several things at once, following your curiosity. Putting things into words, or talking them through with someone, may be what sparks your motivation.",
+  "Cancer": "The wish to protect someone important, or a place that matters to you, tends to be what drives you into action. Rather than confronting things head-on, you may quietly step back to gather your feelings first.",
+  "Leo": "Feeling seen and acknowledged tends to be what powers you into action. You likely feel most alive when you can express yourself fully and with confidence.",
+  "Virgo": "You tend to pour your energy into doing things carefully, without waste. Feeling that you're genuinely helpful may be what naturally brings your strength forward.",
+  "Libra": "Rather than charging ahead alone, you tend to move while keeping pace with someone else. You likely act while valuing fairness and balance, avoiding conflict where you can.",
+  "Scorpio": "Once you've quietly made up your mind about something, you tend to pour deep, steady energy into it. Even if it doesn't show on the surface, you may be holding a strong passion inside.",
+  "Sagittarius": "You tend to be naturally drawn toward new scenery and new challenges. The more room you have to move freely, the more your motivation may rise.",
+  "Capricorn": "You tend to put your energy into building steadily toward a goal, one step at a time. You may be the type who can keep at it patiently until you see real results.",
+  "Aquarius": "You tend to want to do things your own way rather than fit a set mold. Having a cause you believe in, or companions who share it, may be what brings out your strength.",
+  "Pisces": "Rather than asserting yourself clearly, you tend to move in step with what you feel. Wanting to do something for someone else may be your greatest source of motivation."
+};
+
+const CITY_GROUPS = [["Hokkaido & Tohoku", [["Sapporo", 9, false], ["Hakodate", 9, false], ["Aomori", 9, false], ["Morioka", 9, false], ["Akita", 9, false], ["Sendai", 9, false], ["Yamagata", 9, false], ["Fukushima", 9, false], ["Koriyama", 9, false]]], ["Kanto", [["Mito", 9, false], ["Utsunomiya", 9, false], ["Maebashi", 9, false], ["Saitama", 9, false], ["Chiba", 9, false], ["Tokyo", 9, false], ["Hachioji", 9, false], ["Kawasaki", 9, false], ["Yokohama", 9, false]]], ["Chubu & Hokuriku", [["Niigata", 9, false], ["Toyama", 9, false], ["Kanazawa", 9, false], ["Fukui", 9, false], ["Nagano", 9, false], ["Matsumoto", 9, false], ["Kofu", 9, false], ["Gifu", 9, false], ["Shizuoka", 9, false], ["Hamamatsu", 9, false], ["Nagoya", 9, false], ["Toyota", 9, false]]], ["Kinki (Kansai)", [["Tsu", 9, false], ["Otsu", 9, false], ["Kyoto", 9, false], ["Osaka", 9, false], ["Sakai", 9, false], ["Kobe", 9, false], ["Nishinomiya", 9, false], ["Amagasaki", 9, false], ["Himeji", 9, false], ["Nara", 9, false], ["Wakayama", 9, false]]], ["Chugoku & Shikoku", [["Tottori", 9, false], ["Matsue", 9, false], ["Okayama", 9, false], ["Kurashiki", 9, false], ["Hiroshima", 9, false], ["Fukuyama", 9, false], ["Yamaguchi", 9, false], ["Shimonoseki", 9, false], ["Tokushima", 9, false], ["Takamatsu", 9, false], ["Matsuyama", 9, false], ["Kochi", 9, false]]], ["Kyushu & Okinawa", [["Fukuoka", 9, false], ["Kitakyushu", 9, false], ["Saga", 9, false], ["Nagasaki", 9, false], ["Kumamoto", 9, false], ["Oita", 9, false], ["Miyazaki", 9, false], ["Kagoshima", 9, false], ["Naha", 9, false]]], ["East Asia", [["Seoul", 9, false], ["Beijing", 8, false], ["Shanghai", 8, false], ["Taipei", 8, false], ["Hong Kong", 8, false]]], ["Southeast & South Asia", [["Bangkok", 7, false], ["Singapore", 8, false], ["Jakarta", 7, false], ["Manila", 8, false], ["Delhi", 5.5, false], ["Mumbai", 5.5, false]]], ["Middle East", [["Dubai", 4, false], ["Istanbul", 3, false], ["Tehran", 3.5, false]]], ["Europe", [["London", 0, true], ["Paris", 1, true], ["Berlin", 1, true], ["Rome", 1, true], ["Madrid", 1, true], ["Moscow", 3, false]]], ["Africa", [["Cairo", 2, false], ["Nairobi", 3, false], ["Johannesburg", 2, false], ["Lagos", 1, false], ["Casablanca", 1, false]]], ["North America", [["New York", -5, true], ["Los Angeles", -8, true], ["Chicago", -6, true], ["Toronto", -5, true], ["Mexico City", -6, false], ["Honolulu", -10, false]]], ["South America", [["Sao Paulo", -3, false], ["Buenos Aires", -3, false], ["Lima", -5, false], ["Bogota", -5, false], ["Santiago", -4, true]]], ["Oceania", [["Sydney", 10, true], ["Melbourne", 10, true], ["Auckland", 12, true]]]];
+const CITIES = {};
+for (const [, list] of CITY_GROUPS) {
+  for (const [name, tz, dst] of list) { CITIES[name] = { tz, dst }; }
+}
+document.getElementById('city').innerHTML = CITY_GROUPS.map(([label, list]) =>
+  `<optgroup label="${label}">` + list.map(([name]) => `<option value="${name}">${name}</option>`).join('') + `</optgroup>`
+).join('');
+document.getElementById('city').value = 'Tokyo';
+
+function updateDstVisibility() {
+  const city = document.getElementById('city').value;
+  const c = CITIES[city];
+  const usesDst = !!(c && c.dst);
+  document.getElementById('dstRow').style.display = usesDst ? 'flex' : 'none';
+  if (!usesDst) { document.getElementById('dstCheck').checked = false; }
+}
+document.getElementById('city').addEventListener('change', updateDstVisibility);
+updateDstVisibility();
+
+function fillSelect(id, min, max, pad) {
+  const el = document.getElementById(id);
+  let out = '';
+  for (let v = min; v <= max; v++) {
+    const label = pad ? String(v).padStart(2, '0') : v;
+    out += `<option value="${v}">${label}</option>`;
+  }
+  el.innerHTML = out;
+}
+fillSelect('hour', 0, 23, true);
+fillSelect('minute', 0, 59, true);
+document.getElementById('hour').value = 12;
+document.getElementById('minute').value = 0;
+
+const NOW = new Date();
+function fillSuffixed(id, min, max, pad, suffix) {
+  const el = document.getElementById(id);
+  let out = '';
+  for (let v = min; v <= max; v++) {
+    const label = pad ? String(v).padStart(2, '0') : v;
+    out += `<option value="${v}">${label}${suffix || ''}</option>`;
+  }
+  el.innerHTML = out;
+}
+fillSuffixed('year', 1930, NOW.getFullYear(), false, '');
+fillSuffixed('month', 1, 12, false, '');
+fillSuffixed('day', 1, 31, false, '');
+document.getElementById('year').value = 1990;
+document.getElementById('month').value = 1;
+document.getElementById('day').value = 1;
+
+function syncDays() {
+  const y = +document.getElementById('year').value;
+  const m = +document.getElementById('month').value;
+  const lastDay = new Date(y, m, 0).getDate();
+  const current = +document.getElementById('day').value;
+  fillSuffixed('day', 1, lastDay, false, '');
+  document.getElementById('day').value = Math.min(current, lastDay);
+}
+document.getElementById('year').addEventListener('change', syncDays);
+document.getElementById('month').addEventListener('change', syncDays);
+
+document.getElementById('unknownTime').addEventListener('change', function(e) {
+  document.getElementById('timewrap').classList.toggle('dim', e.target.checked);
+});
+
+function diagnoseRange(y, m, d, tz) {
+  const startMs = Date.UTC(y, m - 1, d, 0, 0, 0) - tz * 3600 * 1000;
+  const endMs = startMs + 24 * 3600 * 1000;
+  const p1 = utPartsFromMs(startMs);
+  const p2 = utPartsFromMs(endMs);
+  const lon1 = marsGeocentricLongitude(p1.y, p1.m, p1.day, p1.hourUT);
+  const lon2 = marsGeocentricLongitude(p2.y, p2.m, p2.day, p2.hourUT);
+  return { idx1: signIndex(lon1), idx2: signIndex(lon2) };
+}
+function diagnoseExact(y, m, d, hh, mm, tz) {
+  const ms = Date.UTC(y, m - 1, d, hh, mm, 0) - tz * 3600 * 1000;
+  const p = utPartsFromMs(ms);
+  const lon = marsGeocentricLongitude(p.y, p.m, p.day, p.hourUT);
+  const idx = signIndex(lon);
+  return { idx1: idx, idx2: idx };
+}
+
+document.getElementById('runBtn').addEventListener('click', function() {
+  const y = +document.getElementById('year').value;
+  const m = +document.getElementById('month').value;
+  const d = +document.getElementById('day').value;
+  const city = document.getElementById('city').value;
+  const cityInfo = CITIES[city];
+  const baseTz = cityInfo !== undefined ? cityInfo.tz : 9;
+  const dstOn = cityInfo && cityInfo.dst && document.getElementById('dstCheck').checked;
+  const tz = baseTz + (dstOn ? 1 : 0);
+  const unknown = document.getElementById('unknownTime').checked;
+
+  let idx1, idx2;
+  if (unknown) {
+    ({ idx1, idx2 } = diagnoseRange(y, m, d, tz));
+  } else {
+    const hh = +document.getElementById('hour').value;
+    const mm = +document.getElementById('minute').value;
+    ({ idx1, idx2 } = diagnoseExact(y, m, d, hh, mm, tz));
+  }
+
+  const result = document.getElementById('result');
+  const singleBlock = document.getElementById('singleBlock');
+  const boundaryBlock = document.getElementById('boundaryBlock');
+  result.style.display = 'block';
+
+  if (idx1 === idx2) {
+    singleBlock.style.display = 'block';
+    boundaryBlock.style.display = 'none';
+    const sign = SIGNS[idx1];
+    document.getElementById('singleName').textContent = sign;
+    document.getElementById('singleText').textContent = TEXTS[sign];
+  } else {
+    singleBlock.style.display = 'none';
+    boundaryBlock.style.display = 'block';
+    document.getElementById('finalPick').style.display = 'none';
+    const signA = SIGNS[idx1], signB = SIGNS[idx2];
+    document.getElementById('nameA').textContent = signA;
+    document.getElementById('textA').textContent = TEXTS[signA];
+    document.getElementById('nameB').textContent = signB;
+    document.getElementById('textB').textContent = TEXTS[signB];
+    document.getElementById('choiceA').classList.remove('picked');
+    document.getElementById('choiceB').classList.remove('picked');
+    document.querySelectorAll('.choose').forEach(btn => {
+      btn.classList.remove('active');
+      btn.textContent = 'This feels closer';
+    });
+  }
+  result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+document.querySelectorAll('.choose').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const choice = this.dataset.choice;
+    const chosenSign = choice === 'A' ? document.getElementById('nameA').textContent : document.getElementById('nameB').textContent;
+    document.getElementById('choiceA').classList.toggle('picked', choice === 'A');
+    document.getElementById('choiceB').classList.toggle('picked', choice === 'B');
+    document.querySelectorAll('.choose').forEach(b => {
+      b.classList.remove('active');
+      b.textContent = 'This feels closer';
+    });
+    this.classList.add('active');
+    this.textContent = 'Selected';
+    const finalPick = document.getElementById('finalPick');
+    finalPick.style.display = 'block';
+    document.getElementById('finalName').textContent = chosenSign;
+  });
+});
+
+document.getElementById('creditText').textContent = 'System by: mikan';
+</script>
+</body>
+</html>
